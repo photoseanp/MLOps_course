@@ -15,5 +15,5 @@ def test_onnx_dynamic_batch_and_parity(tmp_path, batch):
     assert export(model, path) < 1e-4
     session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
     x = np.random.default_rng(0).normal(size=(batch, IN_FEATURES)).astype(np.float32)
-    out = session.run(None, {"features": x})[0]
+    out = np.asarray(session.run(None, {"features": x})[0])
     assert out.shape == (batch, NUM_CLASSES)

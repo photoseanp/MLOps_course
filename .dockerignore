@@ -1,0 +1,14 @@
+.git
+.venv
+.dvc
+__pycache__
+*.pyc
+data
+output
+artifacts
+mlruns
+mlartifacts
+mlflow.db
+tests
+build/*
+!build/model.onnx
