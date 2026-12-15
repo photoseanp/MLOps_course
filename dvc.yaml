@@ -12,3 +12,44 @@ stages:
       - src/process_data.py
     metrics:
       - output/metrics.json
+  train:
+    cmd: uv run python -m src.train_dvc
+    deps:
+      - src/train_dvc.py
+      - src/pipeline.py
+      - src/models.py
+      - src/dataset.py
+      - src/trainer.py
+    params:
+      - lr
+      - epochs
+      - batch_size
+      - hidden_dim
+      - seed
+      - num_samples
+    outs:
+      - artifacts/model.pt
+    metrics:
+      - artifacts/metrics.json:
+          cache: false
+  profile:
+    cmd: uv run python -m src.profile_train
+    deps:
+      - src/profile_train.py
+      - src/pipeline.py
+      - src/models.py
+      - src/dataset.py
+      - src/trainer.py
+    params:
+      - lr
+      - epochs
+      - batch_size
+      - hidden_dim
+      - seed
+      - num_samples
+    outs:
+      - artifacts/profile.txt
+      - artifacts/trace.json
+    metrics:
+      - artifacts/profile.json:
+          cache: false
