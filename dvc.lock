@@ -28,3 +28,87 @@ stages:
       hash: md5
       md5: 75152fb36f9dad19cee2f0ba1b631022
       size: 51
+  train:
+    cmd: uv run python -m src.train_dvc
+    deps:
+    - path: src/dataset.py
+      hash: md5
+      md5: f5ac190b8cca3608905b920c53aa9bd4
+      size: 1012
+    - path: src/models.py
+      hash: md5
+      md5: dac454f1de1dff2fa593d5ad906c5859
+      size: 948
+    - path: src/pipeline.py
+      hash: md5
+      md5: 4c97b900d35c4b98cc6592f3300adaa9
+      size: 1515
+    - path: src/train_dvc.py
+      hash: md5
+      md5: 55cac1e189dcbbaa62bd1bcd63f596cf
+      size: 553
+    - path: src/trainer.py
+      hash: md5
+      md5: ca2f045077b4429bc42e5c60916aa4e5
+      size: 3176
+    params:
+      params.yaml:
+        batch_size: 16
+        epochs: 10
+        hidden_dim: 32
+        lr: 0.01
+        num_samples: 200
+        seed: 42
+    outs:
+    - path: artifacts/metrics.json
+      hash: md5
+      md5: 92df0238ea051d8cacacd1b6af9724f1
+      size: 53
+    - path: artifacts/model.pt
+      hash: md5
+      md5: a03b77bff7e373ab20c449489a742eb2
+      size: 3721
+  profile:
+    cmd: uv run python -m src.profile_train
+    deps:
+    - path: src/dataset.py
+      hash: md5
+      md5: f5ac190b8cca3608905b920c53aa9bd4
+      size: 1012
+    - path: src/models.py
+      hash: md5
+      md5: dac454f1de1dff2fa593d5ad906c5859
+      size: 948
+    - path: src/pipeline.py
+      hash: md5
+      md5: 4c97b900d35c4b98cc6592f3300adaa9
+      size: 1515
+    - path: src/profile_train.py
+      hash: md5
+      md5: d675f185aa60f1547847314dde7b842e
+      size: 1187
+    - path: src/trainer.py
+      hash: md5
+      md5: ca2f045077b4429bc42e5c60916aa4e5
+      size: 3176
+    params:
+      params.yaml:
+        batch_size: 16
+        epochs: 10
+        hidden_dim: 32
+        lr: 0.01
+        num_samples: 200
+        seed: 42
+    outs:
+    - path: artifacts/profile.json
+      hash: md5
+      md5: 9293b42b1ebdd31893b3f9ff62811f14
+      size: 63
+    - path: artifacts/profile.txt
+      hash: md5
+      md5: 7341be1822f94385e11c8757355210bd
+      size: 3260
+    - path: artifacts/trace.json
+      hash: md5
+      md5: 518328b1ff82a0266349c37a16435f77
+      size: 23184023
