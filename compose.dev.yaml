@@ -1,0 +1,8 @@
+# Development override: mount source and reload on change.
+# docker compose -f compose.yaml -f compose.dev.yaml up -d
+services:
+  serve:
+    volumes:
+      - model:/models:ro
+      - ./src/serve.py:/app/serve.py:ro
+    command: ["uvicorn", "serve:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
