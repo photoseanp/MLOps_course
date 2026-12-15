@@ -43,7 +43,9 @@ def test_api_key_and_max_batch(client, monkeypatch):
     monkeypatch.setenv("API_KEY", "secret")
     monkeypatch.setenv("MAX_BATCH", "1")
     assert client.post("/predict", json={"features": [ROW]}).status_code == 401
-    ok = client.post("/predict", json={"features": [ROW]}, headers={"X-API-Key": "secret"})
+    ok = client.post(
+        "/predict", json={"features": [ROW]}, headers={"X-API-Key": "secret"}
+    )
     assert ok.status_code == 200
     big = client.post(
         "/predict", json={"features": [ROW, ROW]}, headers={"X-API-Key": "secret"}

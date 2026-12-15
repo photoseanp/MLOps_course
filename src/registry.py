@@ -66,7 +66,9 @@ def register_candidate(lr: float, hidden_dim: int, epochs: int | None = None) ->
             version = mlflow.register_model(info.model_uri, MODEL_NAME)
         run_id = run.info.run_id
 
-    client.set_model_version_tag(MODEL_NAME, version.version, "accuracy", str(metrics["accuracy"]))
+    client.set_model_version_tag(
+        MODEL_NAME, version.version, "accuracy", str(metrics["accuracy"])
+    )
     client.set_model_version_tag(MODEL_NAME, version.version, "source_run", run_id)
 
     try:
