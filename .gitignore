@@ -28,3 +28,5 @@ mlartifacts/
 mlflow.db
 lightning_logs/
 output/lightning/
+
+build/

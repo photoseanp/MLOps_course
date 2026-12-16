@@ -160,3 +160,38 @@ uv run python -m src.train_autolog
 ```
 
 В UI (`http://127.0.0.1:5000`) выберите прогоны эксперимента и нажмите **Compare**: видны различия гиперпараметров и совмещённые кривые `train_loss`.
+
+---
+
+## ДЗ 6. DVC Experiments и профилирование
+
+Гиперпараметры вынесены в `params.yaml`, в `dvc.yaml` добавлены стадии `train` (метрики `artifacts/metrics.json`) и `profile` (PyTorch Profiler + psutil: `artifacts/profile.json|txt`, `trace.json`). Три эксперимента запущены через очередь `dvc exp run --queue`.
+
+| Эксперимент | lr | hidden_dim | accuracy | Время профиля, с | Пик RSS, МиБ |
+|---|---:|---:|---:|---:|---:|
+| workspace | 0.01 | 32 | ... | ... | ... |
+| slow-lr | 0.001 | 32 | ... | ... | ... |
+| wide | 0.01 | 64 | ... | ... | ... |
+| fast-lr | 0.05 | 32 | ... | ... | ... |
+
+## ДЗ 7. Model Registry и ONNX
+
+`src/registry.py` обучает кандидата, экспортирует его в ONNX (динамический batch), логирует в MLflow и регистрирует модель `mlops-course-classifier`. Alias `champion` получает версия с лучшей accuracy. `src/predict_registry.py` загружает `models:/mlops-course-classifier@champion` и делает предсказание на CPU.
+
+| Версия | lr | hidden_dim | accuracy | Alias |
+|---|---:|---:|---:|---|
+| 1 | 0.0005 | 4 | ... | |
+| 2 | 0.02 | 32 | ... | champion |
+
+## ДЗ 8. Docker
+
+Два образа: `docker/Dockerfile.train` (PyTorch, обучает и экспортирует `model.onnx` в Volume) и `docker/Dockerfile.serve` (FastAPI + ONNX Runtime, без PyTorch). Зависимости ставятся до копирования кода, поэтому слой кешируется.
+
+| Образ | Размер | Первая сборка, с | Повторная, с |
+|---|---:|---:|---:|
+| mlops-train | ... | ... | ... |
+| mlops-serve | ... | ... | ... |
+
+## ДЗ 9. Docker Compose
+
+`compose.yaml`: `serve` стартует после `train` (`service_completed_successfully`), модель идёт через Volume `model`, healthcheck на `/health`. `compose.dev.yaml` монтирует `src/serve.py` и запускает uvicorn с `--reload`.

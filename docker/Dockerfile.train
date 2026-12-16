@@ -1,0 +1,9 @@
+FROM python:3.12-slim
+WORKDIR /app
+# dependencies first: this layer is cached while requirements do not change
+COPY docker/requirements-train.txt .
+RUN pip install --no-cache-dir -r requirements-train.txt
+COPY params.yaml .
+COPY src ./src
+ENV MODEL_PATH=/models/model.onnx
+CMD ["python", "-m", "src.export_model"]
