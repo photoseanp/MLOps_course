@@ -183,6 +183,8 @@ uv run python -m src.train_autolog
 | 1 | 0.0005 | 4 | ... | |
 | 2 | 0.02 | 32 | ... | champion |
 
+---
+
 ## ДЗ 8. Docker
 
 Два образа: `docker/Dockerfile.train` (PyTorch, обучает и экспортирует `model.onnx` в Volume) и `docker/Dockerfile.serve` (FastAPI + ONNX Runtime, без PyTorch). Зависимости ставятся до копирования кода, поэтому слой кешируется.
@@ -192,6 +194,20 @@ uv run python -m src.train_autolog
 | mlops-train | ... | ... | ... |
 | mlops-serve | ... | ... | ... |
 
+---
+
 ## ДЗ 9. Docker Compose
 
 `compose.yaml`: `serve` стартует после `train` (`service_completed_successfully`), модель идёт через Volume `model`, healthcheck на `/health`. `compose.dev.yaml` монтирует `src/serve.py` и запускает uvicorn с `--reload`.
+
+---
+
+## ДЗ 10. Kubernetes: Deployment и Service
+
+Deployment на 3 реплики, ClusterIP Service, readiness/liveness-пробы, rolling update с `maxUnavailable: 0`. Результаты: обновление v1 → v2 ... запросов, ... ошибок; откат на v1; масштабирование до 4 реплик.
+
+---
+
+## ДЗ 11. Kubernetes: конфигурация и хранилище
+
+ConfigMap (`MAX_BATCH`), Secret (`API_KEY`), PVC с моделью (initContainer), ResourceQuota и LimitRange в namespace `mlops`. Результаты: без ключа 401, с ключом 200, `MAX_BATCH=1` и два объекта 422, модель пережила пересоздание Pod, пятая реплика отклонена квотой.
