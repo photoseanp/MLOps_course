@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlops-serve
+  namespace: mlops
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: mlops-serve
+  template:
+    metadata:
+      labels:
+        app: mlops-serve
+    spec:
+      initContainers:
+        - name: seed-model
+          image: mlops-serve:v1
+          imagePullPolicy: IfNotPresent
+          # copy the model onto the PVC only on first start
+          command: ["sh", "-c", "test -f /models/model.onnx || cp /seed/model.onnx /models/model.onnx"]
+          volumeMounts:
+            - {name: model, mountPath: /models}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+      containers:
+        - name: serve
+          image: mlops-serve:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: serve-config
+          env:
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: serve-secret
+                  key: api-key
+          volumeMounts:
+            - {name: model, mountPath: /models, readOnly: true}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+      volumes:
+        - name: model
+          persistentVolumeClaim:
+            claimName: model-pvc

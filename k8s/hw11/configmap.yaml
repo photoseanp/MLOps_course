@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: serve-config
+  namespace: mlops
+data:
+  MAX_BATCH: "256"
+  MODEL_PATH: /models/model.onnx
+  MODEL_VERSION: v1
