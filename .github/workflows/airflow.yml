@@ -15,4 +15,4 @@ jobs:
       - uses: actions/checkout@v4
       - name: Parse DAG in the same Airflow image as Compose
         run: |
-          docker run --rm --entrypoint python             -e PYTHONPATH=/opt/project             -v "$PWD/src:/opt/project/src:ro"             -v "$PWD/airflow/dags:/opt/airflow/dags:ro"             apache/airflow:2.10.5-python3.12             -c 'from airflow.models import DagBag; b = DagBag("/opt/airflow/dags", include_examples=False); assert not b.import_errors, b.import_errors; d = b.get_dag("simple_titanic_etl"); assert d is not None; assert set(d.task_ids) == {"extract", "transform", "load"}'
+          docker run --rm --entrypoint python             -e PYTHONPATH=/opt/project             -v "$PWD/src:/opt/project/src:ro"             -v "$PWD/airflow/dags:/opt/airflow/dags:ro"             apache/airflow:2.10.5-python3.12             -c 'from airflow.models import DagBag; b = DagBag("/opt/airflow/dags", include_examples=False); assert not b.import_errors, b.import_errors; d = b.dags.get("simple_titanic_etl"); assert d is not None; assert set(d.task_ids) == {"extract", "transform", "load"}'
