@@ -224,3 +224,5 @@ ConfigMap (`MAX_BATCH`), Secret (`API_KEY`), PVC с моделью (initContaine
 - 13: GitHub Actions (`.github/workflows/ci.yml`) — uv, Ruff, ty, pytest и JUnit-артефакт. Workflow проходит (PR #9).
 - 14: Helm chart `charts/mlops-serve`, namespace `mlops-helm`, внешний Secret, PVC, инициализация ONNX-модели. На kind: без ключа 401, с ключом 200, `MAX_BATCH=1` → 422, `helm rollback hw14 1` → снова 200.
 - 15: Airflow TaskFlow DAG `simple_titanic_etl` (extract → transform → load), unit-тесты ETL и workflow проверки импорта DAG. `airflow dags test` — success; summary: rows_before=5, rows_after=4, duplicates_removed=1, survival_rate=0.75.
+
+![Успешный запуск DAG simple_titanic_etl](docs/img/hw15_airflow_dag.png)
