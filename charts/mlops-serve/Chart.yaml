@@ -1,0 +1,6 @@
+apiVersion: v2
+name: mlops-serve
+description: ONNX inference service for MLOps_course
+type: application
+version: 0.1.0
+appVersion: v1

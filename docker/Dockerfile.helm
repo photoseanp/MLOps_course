@@ -1,0 +1,5 @@
+FROM mlops-serve:v1
+USER root
+COPY artifacts/helm/model.onnx /seed/model.onnx
+RUN chmod 0444 /seed/model.onnx
+USER 1000:1000

@@ -5,10 +5,12 @@ __pycache__
 *.pyc
 data
 output
-artifacts
+artifacts/*
+!artifacts/helm
 mlruns
 mlartifacts
 mlflow.db
 tests
 build/*
 !build/model.onnx
+!artifacts/helm/model.onnx
