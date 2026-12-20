@@ -1,0 +1,24 @@
+replicaCount: 2
+image:
+  repository: mlops-serve
+  tag: hw14
+  pullPolicy: IfNotPresent
+service:
+  port: 80
+config:
+  MODEL_PATH: /models/model.onnx
+  MAX_BATCH: '256'
+  MODEL_VERSION: hw14
+secret:
+  existingSecret: serve-secret
+  key: api-key
+persistence:
+  size: 64Mi
+  storageClass: standard
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
