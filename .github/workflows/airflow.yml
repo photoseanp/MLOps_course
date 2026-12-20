@@ -1,0 +1,18 @@
+name: Airflow DAG validation
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse DAG in the same Airflow image as Compose
+        run: |
+          docker run --rm --entrypoint python             -e PYTHONPATH=/opt/project             -v "$PWD/src:/opt/project/src:ro"             -v "$PWD/airflow/dags:/opt/airflow/dags:ro"             apache/airflow:2.10.5-python3.12             -c 'from airflow.models import DagBag; b = DagBag("/opt/airflow/dags", include_examples=False); assert not b.import_errors, b.import_errors; d = b.get_dag("simple_titanic_etl"); assert d is not None; assert set(d.task_ids) == {"extract", "transform", "load"}'

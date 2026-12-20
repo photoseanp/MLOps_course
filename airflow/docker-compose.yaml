@@ -1,0 +1,26 @@
+services:
+  airflow:
+    image: apache/airflow:2.10.5-python3.12
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      PYTHONPATH: /opt/project
+      ETL_INPUT_PATH: /opt/airflow/input/titanic_demo.csv
+      ETL_OUTPUT_DIR: /opt/airflow/results
+    volumes:
+      - airflow-home:/opt/airflow
+      - ./dags:/opt/airflow/dags:ro
+      - ./data:/opt/airflow/input:ro
+      - ../src:/opt/project/src:ro
+    command: standalone
+    healthcheck:
+      test: [CMD, curl, --fail, http://localhost:8080/health]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+volumes:
+  airflow-home:
